@@ -212,6 +212,12 @@ var tests = []Test{
 	{`"{{{person.name}}}" == "{{#person}}{{{name}}}{{/person}}"`, map[string]interface{}{"person": map[string]string{"name": "Joe"}}, `"Joe" == "Joe"`, nil},
 	{`"{{a.b.c.d.e.name}}" == "Phil"`, map[string]interface{}{"a": map[string]interface{}{"b": map[string]interface{}{"c": map[string]interface{}{"d": map[string]interface{}{"e": map[string]string{"name": "Phil"}}}}}}, `"Phil" == "Phil"`, nil},
 	{`"{{#a}}{{b.c.d.e.name}}{{/a}}" == "Phil"`, map[string]interface{}{"a": map[string]interface{}{"b": map[string]interface{}{"c": map[string]interface{}{"d": map[string]interface{}{"e": map[string]string{"name": "Phil"}}}}}, "b": map[string]interface{}{"c": map[string]interface{}{"d": map[string]interface{}{"e": map[string]string{"name": "Wrong"}}}}}, `"Phil" == "Phil"`, nil},
+
+	//null values render as empty strings
+	{`[{{a}}][{{{a}}}][{{&a}}]`, map[string]interface{}{"a": nil}, "[][][]", nil},
+	{`[{{a}}][{{{a}}}][{{&a}}]`, map[string]interface{}{"a": (*int)(nil)}, "[][][]", nil},
+	{`[{{B}}][{{{B}}}]`, struct{ B *string }{}, "[][]", nil},
+	{`[{{a.b}}]`, map[string]interface{}{"a": map[string]interface{}{"b": nil}}, "[]", nil},
 }
 
 func TestBasic(t *testing.T) {

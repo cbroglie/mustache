@@ -14,10 +14,6 @@ var disabledTests = map[string]map[string]struct{}{
 		// both are valid escapings, and we validate the behavior in mustache_test.go
 		"HTML Escaping":                      struct{}{},
 		"Implicit Iterators - HTML Escaping": struct{}{},
-		// Not currently compliant with null interpolation tests added in v1.2.1
-		"Basic Null Interpolation":           struct{}{},
-		"Triple Mustache Null Interpolation": struct{}{},
-		"Ampersand Null Interpolation":       struct{}{},
 	},
 	"~inheritance.json": {}, // not implemented
 	"~lambdas.json": {

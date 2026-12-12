@@ -704,7 +704,8 @@ func (tmpl *Template) renderElement(element interface{}, contextChain []interfac
 			return err
 		}
 
-		if val.IsValid() {
+		// nil (e.g. a JSON or YAML null) renders as an empty string
+		if indirect(val).IsValid() {
 			if elem.raw {
 				fmt.Fprint(buf, val.Interface())
 			} else {

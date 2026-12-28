@@ -527,7 +527,19 @@ Outer:
 				}
 				continue Outer
 			case reflect.Map:
-				ret := av.MapIndex(reflect.ValueOf(name))
+				keyType := av.Type().Key()
+				key := reflect.ValueOf(name)
+				if key.Type() != keyType {
+					if keyType.Kind() == reflect.String {
+						key = key.Convert(keyType)
+					} else if !key.Type().AssignableTo(keyType) {
+						// A map whose keys are not strings cannot
+						// hold this name; keep looking in the
+						// enclosing contexts.
+						continue Outer
+					}
+				}
+				ret := av.MapIndex(key)
 				if ret.IsValid() {
 					return ret, nil
 				}

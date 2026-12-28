@@ -356,6 +356,41 @@ func TestMultiContext(t *testing.T) {
 	}
 }
 
+type namedStringKey string
+
+func TestLookupNonStringMapKey(t *testing.T) {
+	// A map with non-string keys cannot hold a variable name, so
+	// lookup must fall through to the enclosing contexts instead
+	// of panicking in reflect.Value.MapIndex.
+	output, err := Render(`{{#m}}{{name}}{{/m}}`, map[string]interface{}{
+		"m":    map[int]string{1: "one"},
+		"name": "parent",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if output != "parent" {
+		t.Errorf("expected %q got %q", "parent", output)
+	}
+
+	output, err = Render(`{{name}}`, map[int]string{1: "one"}, map[string]string{"name": "second"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if output != "second" {
+		t.Errorf("expected %q got %q", "second", output)
+	}
+
+	// Maps keyed by a named string type are looked up by name.
+	output, err = Render(`{{name}}`, map[namedStringKey]string{"name": "named"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if output != "named" {
+		t.Errorf("expected %q got %q", "named", output)
+	}
+}
+
 func TestLambda(t *testing.T) {
 	tmpl := `{{#lambda}}Hello {{name}}. {{#sub}}{{.}} {{/sub}}{{^negsub}}nothing{{/negsub}}{{/lambda}}`
 	data := map[string]interface{}{
